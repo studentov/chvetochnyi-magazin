@@ -1,0 +1,89 @@
+CREATE DATABASE IF NOT EXISTS flower_shop_simple;
+USE flower_shop_simple;
+
+CREATE TABLE users (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('manager', 'client') DEFAULT 'client',
+    full_name VARCHAR(255),
+    phone VARCHAR(20),
+    email VARCHAR(100),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY AUTO_INCREMENT,
+    full_name VARCHAR(255) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    email VARCHAR(100),
+    address TEXT,
+    registration_date DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE categories (
+    category_id INT PRIMARY KEY AUTO_INCREMENT,
+    category_name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE products (
+    product_id INT PRIMARY KEY AUTO_INCREMENT,
+    category_id INT NOT NULL,
+    product_name VARCHAR(255) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    unit VARCHAR(20) DEFAULT 'шт',
+    quantity_in_stock INT DEFAULT 0,
+    is_active BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (category_id) REFERENCES categories(category_id)
+);
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT NOT NULL,
+    order_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    delivery_date DATE NOT NULL,
+    delivery_time TIME,
+    delivery_address TEXT NOT NULL,
+    status ENUM('Новый', 'В работе', 'Готов', 'Доставлен', 'Отменен') DEFAULT 'Новый',
+    total_amount DECIMAL(10,2) DEFAULT 0,
+    payment_method VARCHAR(50) DEFAULT 'Наличные',
+    notes TEXT,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+
+CREATE TABLE order_items (
+    order_item_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    price_per_unit DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+
+INSERT INTO users (username, password_hash, role, full_name, phone, email) VALUES
+('manager', SHA2('manager123', 256), 'manager', 'Мария Иванова', '79161234567', 'manager@flower.ru'),
+('client', SHA2('client123', 256), 'client', 'Иван Петров', '79165556677', 'client@mail.ru'),
+('test', SHA2('test123', 256), 'client', 'Тест Клиент', '79169998877', 'test@mail.ru');
+
+INSERT INTO categories (category_name) VALUES
+('Цветы'),
+('Букеты'),
+('Упаковка'),
+('Дополнительно');
+
+INSERT INTO products (category_id, product_name, price, unit, quantity_in_stock) VALUES
+(1, 'Роза красная', 150.00, 'шт', 100),
+(1, 'Тюльпан', 80.00, 'шт', 50),
+(1, 'Хризантема', 100.00, 'шт', 70),
+(2, 'Букет Весенний', 2500.00, 'букет', 10),
+(2, 'Букет Романтический', 3500.00, 'букет', 5),
+(3, 'Упаковка крафт', 50.00, 'рулон', 30),
+(3, 'Лента атласная', 30.00, 'метр', 100),
+(4, 'Открытка', 100.00, 'шт', 200),
+(4, 'Плюшевый мишка', 500.00, 'шт', 15);
+
+INSERT INTO customers (full_name, phone, email, address) VALUES
+('Иван Иванов', '79161234567', 'ivan@mail.ru', 'ул. Ленина, 10'),
+('Анна Петрова', '79167778899', 'anna@mail.ru', 'пр. Мира, 25'),
+('Сергей Сидоров', '79169990011', 'sergey@mail.ru', 'ул. Садовая, 15');
